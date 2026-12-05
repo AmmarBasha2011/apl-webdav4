@@ -1,0 +1,20 @@
+{
+  "name": "webdav4",
+  "package": "webdav4",
+  "version": "1.0.0",
+  "title": "مكتبة webdav4 — مكتبة webdav4 للغة APL للغة APL",
+  "description": "مكتبة webdav4 للغة APL. كلمات عربية للغة APL تلف حزمة webdav4.",
+  "entry": "webdav4_funcs.py",
+  "license": "PSF-2.0",
+  "python": ">=3.9",
+  "requires": [
+    "webdav4"
+  ],
+  "libraries": [],
+  "keywords": [
+    "apl",
+    "arabic",
+    "webdav4"
+  ],
+  "homepage": "https://github.com/AmmarBasha2011/apl-webdav4"
+}

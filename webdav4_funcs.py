@@ -1,0 +1,268 @@
+"""مولّد تلقائياً — مكتبة webdav4 لـ APL.
+
+مكتبة webdav4 للغة APL.
+
+كل الأسماء وُلّدت آلياً من معرّفات الحزمة الحقيقية webdav4، وتُرجم كل اسم إلى مسار
+Python كامل. كل عنصر يشير إلى كائن Python حقيقي في الحزمة.
+"""
+
+import re
+
+WEBDAV4_FUNCS = {
+    "ويبداف_4_إعادة_محاولة_إعادة_محاولة": "webdav4.retry.retry",
+    "ويبداف_4_إعادة_محاولة_إعادة_محاولة_فونك": "webdav4.retry.RetryFunc",
+    "ويبداف_4_إعادة_محاولة_صفّي_يرورس": "webdav4.retry.filter_errors",
+    "ويبداف_4_تاريخ_وتيلس_فروم_رفك_1123": "webdav4.date_utils.from_rfc1123",
+    "ويبداف_4_تاريخ_وتيلس_فروميسوفورمات": "webdav4.date_utils.fromisoformat",
+    "ويبداف_4_تدفق_اقرأ_تشونكس": "webdav4.stream.read_chunks",
+    "ويبداف_4_تدفق_اقرأ_ونتيل": "webdav4.stream.read_until",
+    "ويبداف_4_تدفق_اقرأ_ينتو": "webdav4.stream.read_into",
+    "ويبداف_4_تدفق_تكرار_تدفق": "webdav4.stream.IterStream",
+    "ويبداف_4_تدفق_تكرار_تدفق_أغلق": "webdav4.stream.IterStream.close",
+    "ويبداف_4_تدفق_تكرار_تدفق_ابحث": "webdav4.stream.IterStream.seek",
+    "ويبداف_4_تدفق_تكرار_تدفق_اقرأ": "webdav4.stream.IterStream.read",
+    "ويبداف_4_تدفق_تكرار_تدفق_اقرأ_1": "webdav4.stream.IterStream.read1",
+    "ويبداف_4_تدفق_تكرار_تدفق_تيل": "webdav4.stream.IterStream.tell",
+    "ويبداف_4_تدفق_تكرار_تدفق_ريدابل": "webdav4.stream.IterStream.readable",
+    "ويبداف_4_تدفق_تكرار_تدفق_ريدال": "webdav4.stream.IterStream.readall",
+    "ويبداف_4_تدفق_تكرار_تدفق_ريدينتو": "webdav4.stream.IterStream.readinto",
+    "ويبداف_4_تدفق_تكرار_تدفق_ريدينتو_1": "webdav4.stream.IterStream.readinto1",
+    "ويبداف_4_تدفق_تكرار_تدفق_سيكابل": "webdav4.stream.IterStream.seekable",
+    "ويبداف_4_تدفق_تكرار_تدفق_وريتابل": "webdav4.stream.IterStream.writable",
+    "ويبداف_4_تدفق_تكرار_ورل": "webdav4.stream.iter_url",
+    "ويبداف_4_تدفق_ريكويست": "webdav4.stream.request",
+    "ويبداف_4_تدفق_قسّم_مقطع": "webdav4.stream.split_chunk",
+    "ويبداف_4_رد_نداء_دو_نوثينج": "webdav4.callback.do_nothing",
+    "ويبداف_4_رد_نداء_رد_نداء_IO_غلاف": "webdav4.callback.CallbackIOWrapper",
+    "ويبداف_4_رد_نداء_وراب_ملف_ليك": "webdav4.callback.wrap_file_like",
+    "ويبداف_4_فسبيك_ترانسلات_معلومات": "webdav4.fsspec.translate_info",
+    "ويبداف_4_فسبيك_ترانسلات_يكسيبتيونس": "webdav4.fsspec.translate_exceptions",
+    "ويبداف_4_فسبيك_ريوبين": "webdav4.fsspec.reopen",
+    "ويبداف_4_فسبيك_ريوبين_ارجس": "webdav4.fsspec.ReopenArgs",
+    "ويبداف_4_فسبيك_وبلود_ملف": "webdav4.fsspec.UploadFile",
+    "ويبداف_4_فسبيك_وبلود_ملف_أغلق": "webdav4.fsspec.UploadFile.close",
+    "ويبداف_4_فسبيك_وبلود_ملف_تجاهل": "webdav4.fsspec.UploadFile.discard",
+    "ويبداف_4_فسبيك_وبلود_ملف_ريدابل": "webdav4.fsspec.UploadFile.readable",
+    "ويبداف_4_فسبيك_وبلود_ملف_ريدونتيل": "webdav4.fsspec.UploadFile.readuntil",
+    "ويبداف_4_فسبيك_وبلود_ملف_ريدينتو": "webdav4.fsspec.UploadFile.readinto",
+    "ويبداف_4_فسبيك_وبلود_ملف_سيكابل": "webdav4.fsspec.UploadFile.seekable",
+    "ويبداف_4_فسبيك_وبلود_ملف_كوميت": "webdav4.fsspec.UploadFile.commit",
+    "ويبداف_4_فسبيك_وبلود_ملف_معلومات": "webdav4.fsspec.UploadFile.info",
+    "ويبداف_4_فسبيك_وبلود_ملف_وريتابل": "webdav4.fsspec.UploadFile.writable",
+    "ويبداف_4_فسبيك_ويبداف_ملف": "webdav4.fsspec.WebdavFile",
+    "ويبداف_4_فسبيك_ويبداف_ملف_أغلق": "webdav4.fsspec.WebdavFile.close",
+    "ويبداف_4_فسبيك_ويبداف_ملف_ابحث": "webdav4.fsspec.WebdavFile.seek",
+    "ويبداف_4_فسبيك_ويبداف_ملف_اقرأ": "webdav4.fsspec.WebdavFile.read",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم": "webdav4.fsspec.WebdavFileSystem",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_انسخ": "webdav4.fsspec.WebdavFileSystem.copy",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_بوت_فيليوبج": "webdav4.fsspec.WebdavFileSystem.put_fileobj",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_بوت_ملف": "webdav4.fsspec.WebdavFileSystem.put_file",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_بيب_ملف": "webdav4.fsspec.WebdavFileSystem.pipe_file",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_تشيكسوم": "webdav4.fsspec.WebdavFileSystem.checksum",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_حجم": "webdav4.fsspec.WebdavFileSystem.size",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_رم": "webdav4.fsspec.WebdavFileSystem.rm",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_رم_ملف": "webdav4.fsspec.WebdavFileSystem.rm_file",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_رمدير": "webdav4.fsspec.WebdavFileSystem.rmdir",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_سيجن": "webdav4.fsspec.WebdavFileSystem.sign",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_كب_ملف": "webdav4.fsspec.WebdavFileSystem.cp_file",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_كريتيد": "webdav4.fsspec.WebdavFileSystem.created",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_لس": "webdav4.fsspec.WebdavFileSystem.ls",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_ماكيديرس": "webdav4.fsspec.WebdavFileSystem.makedirs",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_معلومات": "webdav4.fsspec.WebdavFileSystem.info",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_مف": "webdav4.fsspec.WebdavFileSystem.mv",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_مكدير": "webdav4.fsspec.WebdavFileSystem.mkdir",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_موديفيد": "webdav4.fsspec.WebdavFileSystem.modified",
+    "ويبداف_4_فسبيك_ويبداف_ملف_سيستيم_وبلود_فيليوبج": "webdav4.fsspec.WebdavFileSystem.upload_fileobj",
+    "ويبداف_4_فسبيك_ويبداف_ملف_يساتي": "webdav4.fsspec.WebdavFile.isatty",
+    "ويبداف_4_فونك_وتيلس_إعادة_محاولة": "webdav4.func_utils.retry",
+    "ويبداف_4_فونك_وتيلس_كرر_فونك": "webdav4.func_utils.repeat_func",
+    "ويبداف_4_فونك_وتيلس_وراب_فن": "webdav4.func_utils.wrap_fn",
+    "ويبداف_4_كلي_LS_ثيم": "webdav4.cli.LSTheme",
+    "ويبداف_4_كلي_LS_ثيم_ستيل_تاريخ_ووقت": "webdav4.cli.LSTheme.style_datetime",
+    "ويبداف_4_كلي_LS_ثيم_ستيل_حجم": "webdav4.cli.LSTheme.style_size",
+    "ويبداف_4_كلي_LS_ثيم_ستيل_مسار": "webdav4.cli.LSTheme.style_path",
+    "ويبداف_4_كلي_إلى_ثابت_ويدث": "webdav4.cli.to_fixed_width",
+    "ويبداف_4_كلي_بروسيس_ورل": "webdav4.cli.process_url",
+    "ويبداف_4_كلي_بريبار_ورل_اوث": "webdav4.cli.prepare_url_auth",
+    "ويبداف_4_كلي_جلب_بارسير": "webdav4.cli.get_parser",
+    "ويبداف_4_كلي_حجم": "webdav4.cli.Size",
+    "ويبداف_4_كلي_رو": "webdav4.cli.Row",
+    "ويبداف_4_كلي_شغّل_كمد": "webdav4.cli.run_cmd",
+    "ويبداف_4_كلي_فورمات_تاريخ_ووقت": "webdav4.cli.format_datetime",
+    "ويبداف_4_كلي_كولور_ملف": "webdav4.cli.color_file",
+    "ويبداف_4_كلي_كولوريد": "webdav4.cli.colored",
+    "ويبداف_4_كلي_كوماند": "webdav4.cli.Command",
+    "ويبداف_4_كلي_كوماند_LS": "webdav4.cli.CommandLS",
+    "ويبداف_4_كلي_كوماند_LS_ريندير": "webdav4.cli.CommandLS.render",
+    "ويبداف_4_كلي_كوماند_LS_شغّل": "webdav4.cli.CommandLS.run",
+    "ويبداف_4_كلي_كوماند_LS_لس": "webdav4.cli.CommandLS.ls",
+    "ويبداف_4_كلي_كوماند_احذف": "webdav4.cli.CommandRemove",
+    "ويبداف_4_كلي_كوماند_احذف_شغّل": "webdav4.cli.CommandRemove.run",
+    "ويبداف_4_كلي_كوماند_انسخ": "webdav4.cli.CommandCopy",
+    "ويبداف_4_كلي_كوماند_انسخ_ترانسفير_ريموت": "webdav4.cli.CommandCopy.transfer_remote",
+    "ويبداف_4_كلي_كوماند_ترانسفير": "webdav4.cli.CommandTransfer",
+    "ويبداف_4_كلي_كوماند_ترانسفير_ترانسفير_ريموت": "webdav4.cli.CommandTransfer.transfer_remote",
+    "ويبداف_4_كلي_كوماند_ترانسفير_شغّل": "webdav4.cli.CommandTransfer.run",
+    "ويبداف_4_كلي_كوماند_تزامن": "webdav4.cli.CommandSync",
+    "ويبداف_4_كلي_كوماند_تزامن_انسخ_فس": "webdav4.cli.CommandSync.copy_fs",
+    "ويبداف_4_كلي_كوماند_تزامن_تزامن": "webdav4.cli.CommandSync.sync",
+    "ويبداف_4_كلي_كوماند_تزامن_تشانجيد": "webdav4.cli.CommandSync.changed",
+    "ويبداف_4_كلي_كوماند_تزامن_ديف": "webdav4.cli.CommandSync.diff",
+    "ويبداف_4_كلي_كوماند_تزامن_شغّل": "webdav4.cli.CommandSync.run",
+    "ويبداف_4_كلي_كوماند_ديسك_وساج": "webdav4.cli.CommandDiskUsage",
+    "ويبداف_4_كلي_كوماند_ديسك_وساج_شغّل": "webdav4.cli.CommandDiskUsage.run",
+    "ويبداف_4_كلي_كوماند_شغّل": "webdav4.cli.Command.run",
+    "ويبداف_4_كلي_كوماند_شغّل_2": "webdav4.cli.CommandRun",
+    "ويبداف_4_كلي_كوماند_شغّل_شغّل": "webdav4.cli.CommandRun.run",
+    "ويبداف_4_كلي_كوماند_كات": "webdav4.cli.CommandCat",
+    "ويبداف_4_كلي_كوماند_كات_شغّل": "webdav4.cli.CommandCat.run",
+    "ويبداف_4_كلي_كوماند_مكدير": "webdav4.cli.CommandMkdir",
+    "ويبداف_4_كلي_كوماند_مكدير_شغّل": "webdav4.cli.CommandMkdir.run",
+    "ويبداف_4_كلي_كوماند_موف": "webdav4.cli.CommandMove",
+    "ويبداف_4_كلي_كوماند_موف_ترانسفير_ريموت": "webdav4.cli.CommandMove.transfer_remote",
+    "ويبداف_4_كلي_ليكسيكال_ريلباث": "webdav4.cli.lexical_relpath",
+    "ويبداف_4_كلي_ملف": "webdav4.cli.File",
+    "ويبداف_4_كلي_ملف_فروم_مسار": "webdav4.cli.File.from_path",
+    "ويبداف_4_كلي_مين": "webdav4.cli.main",
+    "ويبداف_4_كلي_هل_بويلد_إعداد_ور_ريدم": "webdav4.cli.is_build_config_or_readme",
+    "ويبداف_4_كلي_هل_تيمب": "webdav4.cli.is_temp",
+    "ويبداف_4_كلي_هل_دوكومينت": "webdav4.cli.is_document",
+    "ويبداف_4_كلي_هل_فقباث": "webdav4.cli.is_fqpath",
+    "ويبداف_4_كلي_هل_فيديو": "webdav4.cli.is_video",
+    "ويبداف_4_كلي_هل_كريبتو": "webdav4.cli.is_crypto",
+    "ويبداف_4_كلي_هل_كومبريسيد": "webdav4.cli.is_compressed",
+    "ويبداف_4_كلي_هل_كومبيليد": "webdav4.cli.is_compiled",
+    "ويبداف_4_كلي_هل_موسيك": "webdav4.cli.is_music",
+    "ويبداف_4_كلي_هل_يماج": "webdav4.cli.is_image",
+    "ويبداف_4_كلي_هومان_حجم": "webdav4.cli.human_size",
+    "ويبداف_4_كلينت_HTTP_خطأ": "webdav4.client.HTTPError",
+    "ويبداف_4_كلينت_باد_جاتيوي_خطأ": "webdav4.client.BadGatewayError",
+    "ويبداف_4_كلينت_ريساورك_الريدي_يكسيستس": "webdav4.client.ResourceAlreadyExists",
+    "ويبداف_4_كلينت_ريساورك_كونفليكت": "webdav4.client.ResourceConflict",
+    "ويبداف_4_كلينت_ريساورك_لوكيد": "webdav4.client.ResourceLocked",
+    "ويبداف_4_كلينت_ريساورك_نوت_فاوند": "webdav4.client.ResourceNotFound",
+    "ويبداف_4_كلينت_فوربيدين_وبيراتيون": "webdav4.client.ForbiddenOperation",
+    "ويبداف_4_كلينت_فيتور_ديتيكتيون": "webdav4.client.FeatureDetection",
+    "ويبداف_4_كلينت_كلينت": "webdav4.client.Client",
+    "ويبداف_4_كلينت_كلينت_احذف": "webdav4.client.Client.remove",
+    "ويبداف_4_كلينت_كلينت_اربط_ورل": "webdav4.client.Client.join_url",
+    "ويبداف_4_كلينت_كلينت_افتح": "webdav4.client.Client.open",
+    "ويبداف_4_كلينت_كلينت_انسخ": "webdav4.client.Client.copy",
+    "ويبداف_4_كلينت_كلينت_بروبفيند": "webdav4.client.Client.propfind",
+    "ويبداف_4_كلينت_كلينت_جلب_بروبس": "webdav4.client.Client.get_props",
+    "ويبداف_4_كلينت_كلينت_جلب_بروبيرتي": "webdav4.client.Client.get_property",
+    "ويبداف_4_كلينت_كلينت_خطأ": "webdav4.client.ClientError",
+    "ويبداف_4_كلينت_كلينت_خيارات": "webdav4.client.Client.options",
+    "ويبداف_4_كلينت_كلينت_دونلود_فيليوبج": "webdav4.client.Client.download_fileobj",
+    "ويبداف_4_كلينت_كلينت_دونلود_ملف": "webdav4.client.Client.download_file",
+    "ويبداف_4_كلينت_كلينت_ريكويست": "webdav4.client.Client.request",
+    "ويبداف_4_كلينت_كلينت_ضبط_بروبيرتي": "webdav4.client.Client.set_property",
+    "ويبداف_4_كلينت_كلينت_كريتيد": "webdav4.client.Client.created",
+    "ويبداف_4_كلينت_كلينت_كونتينت_طول": "webdav4.client.Client.content_length",
+    "ويبداف_4_كلينت_كلينت_كونتينت_لانجواج": "webdav4.client.Client.content_language",
+    "ويبداف_4_كلينت_كلينت_كونتينت_نوع": "webdav4.client.Client.content_type",
+    "ويبداف_4_كلينت_كلينت_لس": "webdav4.client.Client.ls",
+    "ويبداف_4_كلينت_كلينت_معلومات": "webdav4.client.Client.info",
+    "ويبداف_4_كلينت_كلينت_مكدير": "webdav4.client.Client.mkdir",
+    "ويبداف_4_كلينت_كلينت_موديفيد": "webdav4.client.Client.modified",
+    "ويبداف_4_كلينت_كلينت_موف": "webdav4.client.Client.move",
+    "ويبداف_4_كلينت_كلينت_وبلود_فيليوبج": "webdav4.client.Client.upload_fileobj",
+    "ويبداف_4_كلينت_كلينت_وبلود_ملف": "webdav4.client.Client.upload_file",
+    "ويبداف_4_كلينت_كلينت_يتاج": "webdav4.client.Client.etag",
+    "ويبداف_4_كلينت_كلينت_يسدير": "webdav4.client.Client.isdir",
+    "ويبداف_4_كلينت_كلينت_يسفيل": "webdav4.client.Client.isfile",
+    "ويبداف_4_كلينت_كلينت_يكسيستس": "webdav4.client.Client.exists",
+    "ويبداف_4_كلينت_مولتي_ستاتوس_خطأ": "webdav4.client.MultiStatusError",
+    "ويبداف_4_كلينت_هل_A_ريساورك_خطأ": "webdav4.client.IsAResourceError",
+    "ويبداف_4_كلينت_هل_A_كوليكتيون_خطأ": "webdav4.client.IsACollectionError",
+    "ويبداف_4_كلينت_ينسوفيسينت_ستوراج": "webdav4.client.InsufficientStorage",
+    "ويبداف_4_مولتيستاتوس_DAV_بروبيرتيس": "webdav4.multistatus.DAVProperties",
+    "ويبداف_4_مولتيستاتوس_DAV_بروبيرتيس_اس_قاموس": "webdav4.multistatus.DAVProperties.as_dict",
+    "ويبداف_4_مولتيستاتوس_بارس_مولتيستاتوس_ريسبونس": "webdav4.multistatus.parse_multistatus_response",
+    "ويبداف_4_مولتيستاتوس_بروب": "webdav4.multistatus.prop",
+    "ويبداف_4_مولتيستاتوس_بريبار_بروبفيند_ريكويست_بيانات": "webdav4.multistatus.prepare_propfind_request_data",
+    "ويبداف_4_مولتيستاتوس_ريسبونس": "webdav4.multistatus.Response",
+    "ويبداف_4_مولتيستاتوس_ريسبونس_مسار_ريلاتيف_إلى": "webdav4.multistatus.Response.path_relative_to",
+    "ويبداف_4_مولتيستاتوس_مولتي_ستاتوس_ريسبونس": "webdav4.multistatus.MultiStatusResponse",
+    "ويبداف_4_مولتيستاتوس_مولتي_ستاتوس_ريسبونس_جلب_ريسبونس_فور_مسار": "webdav4.multistatus.MultiStatusResponse.get_response_for_path",
+    "ويبداف_4_مولتيستاتوس_مولتي_ستاتوس_ريسبونس_خطأ": "webdav4.multistatus.MultiStatusResponseError",
+    "ويبداف_4_مولتيستاتوس_مولتي_ستاتوس_ريسبونس_ريس_فور_ستاتوس": "webdav4.multistatus.MultiStatusResponse.raise_for_status",
+    "ويبداف_4_هتب_ريكويست": "webdav4.http.request",
+    "ويبداف_4_هتب_كلينت": "webdav4.http.Client",
+    "ويبداف_4_هتب_كلينت_انسخ": "webdav4.http.Client.copy",
+    "ويبداف_4_هتب_كلينت_بروباتش": "webdav4.http.Client.proppatch",
+    "ويبداف_4_هتب_كلينت_بروبفيند": "webdav4.http.Client.propfind",
+    "ويبداف_4_هتب_كلينت_قفل": "webdav4.http.Client.lock",
+    "ويبداف_4_هتب_كلينت_مكول": "webdav4.http.Client.mkcol",
+    "ويبداف_4_هتب_كلينت_موف": "webdav4.http.Client.move",
+    "ويبداف_4_هتب_كلينت_ونلوك": "webdav4.http.Client.unlock",
+    "ويبداف_4_هتب_ميثود": "webdav4.http.Method",
+    "ويبداف_4_ورلس_اربط_ورل": "webdav4.urls.join_url",
+    "ويبداف_4_ورلس_اربط_ورل_مسار": "webdav4.urls.join_url_path",
+    "ويبداف_4_ورلس_ريلاتيف_ورل_إلى": "webdav4.urls.relative_url_to",
+    "ويبداف_4_ورلس_ستريب_تريلينج_سلاش": "webdav4.urls.strip_trailing_slash",
+    "ويبداف_4_ورلس_نورماليز_مسار": "webdav4.urls.normalize_path",
+}
+
+WEBDAV4_CONSTS = {
+    "ويبداف_4_إعادة_محاولة_باكوف": "webdav4.retry.BACKOFF",
+    "ويبداف_4_تاريخ_وتيلس_TYPE_تشيكينج": "webdav4.date_utils.TYPE_CHECKING",
+    "ويبداف_4_تدفق_TYPE_تشيكينج": "webdav4.stream.TYPE_CHECKING",
+    "ويبداف_4_تدفق_افتراضي_بوفير_SIZE": "webdav4.stream.DEFAULT_BUFFER_SIZE",
+    "ويبداف_4_رد_نداء_TYPE_تشيكينج": "webdav4.callback.TYPE_CHECKING",
+    "ويبداف_4_فسبيك_TYPE_تشيكينج": "webdav4.fsspec.TYPE_CHECKING",
+    "ويبداف_4_فونك_وتيلس_TYPE_تشيكينج": "webdav4.func_utils.TYPE_CHECKING",
+    "ويبداف_4_كلي_TYPE_تشيكينج": "webdav4.cli.TYPE_CHECKING",
+    "ويبداف_4_كلينت_TYPE_تشيكينج": "webdav4.client.TYPE_CHECKING",
+    "ويبداف_4_كلينت_افتراضي_CHUNK_SIZE": "webdav4.client.DEFAULT_CHUNK_SIZE",
+    "ويبداف_4_مولتيستاتوس_TYPE_تشيكينج": "webdav4.multistatus.TYPE_CHECKING",
+    "ويبداف_4_هتب_TYPE_تشيكينج": "webdav4.http.TYPE_CHECKING",
+    "ويبداف_4_هتب_ميثود_COPY": "webdav4.http.Method.COPY",
+    "ويبداف_4_هتب_ميثود_GET": "webdav4.http.Method.GET",
+    "ويبداف_4_هتب_ميثود_LOCK": "webdav4.http.Method.LOCK",
+    "ويبداف_4_هتب_ميثود_MKCOL": "webdav4.http.Method.MKCOL",
+    "ويبداف_4_هتب_ميثود_MOVE": "webdav4.http.Method.MOVE",
+    "ويبداف_4_هتب_ميثود_PUT": "webdav4.http.Method.PUT",
+    "ويبداف_4_هتب_ميثود_احذف": "webdav4.http.Method.DELETE",
+    "ويبداف_4_هتب_ميثود_بروباتش": "webdav4.http.Method.PROPPATCH",
+    "ويبداف_4_هتب_ميثود_بروبفيند": "webdav4.http.Method.PROPFIND",
+    "ويبداف_4_هتب_ميثود_ونلوك": "webdav4.http.Method.UNLOCK",
+}
+
+IMPORT_MODULES = ['webdav4', 'webdav4.callback', 'webdav4.cli', 'webdav4.client', 'webdav4.date_utils', 'webdav4.fsspec', 'webdav4.func_utils', 'webdav4.http', 'webdav4.multistatus', 'webdav4.retry', 'webdav4.stream', 'webdav4.urls']
+IMPORT_CHECK = r"(?<![\w.])(?:webdav4)\."
+IMPORT_STATEMENT = "import " + ", ".join(IMPORT_MODULES)
+
+WEBDAV4_HELP = [
+    "# webdav4 - مكتبة webdav4 للغة APL",
+]
+
+_WEBDAV4_TOKEN = re.compile(
+    r"(?P<dot>\.)?"
+    r"(?P<word>(?!\d)[\w\u064B-\u065F\u0670]+)"
+    r"(?P<open>\s*\()?"
+)
+
+USER_NAMES = set()
+
+
+def _webdav4_replace(match):
+    dot = match.group("dot")
+    word = match.group("word")
+    open_paren = match.group("open")
+    if word in USER_NAMES:
+        return match.group(0)
+    if dot:
+        return match.group(0)
+    if word in WEBDAV4_CONSTS:
+        return WEBDAV4_CONSTS[word]
+    if word in WEBDAV4_FUNCS:
+        return WEBDAV4_FUNCS[word] + (open_paren or "")
+    return match.group(0)
+
+
+def WEBDAV4_SUBSTITUTE(text):
+    """يترجم كلمات المكتبة في نص واحد ويُرجع المترجم."""
+    if not text:
+        return text
+    return _WEBDAV4_TOKEN.sub(_webdav4_replace, text)
