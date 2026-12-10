@@ -3,7 +3,7 @@
  "package": "webdav4",
  "version": "1.0.0",
  "title": "مكتبة webdav4 للغة APL",
- "description": "مكتبة webdav4 للغة APL. كلمات عربية للغة APL تلف حزمة webdav4.",
+ "description": "التعامل مع خوادم WebDAV كملفات بأسماء عربية: التحميل والرفع.",
  "entry": "webdav4_funcs.py",
  "license": "PSF-2.0",
  "python": ">=3.9",
